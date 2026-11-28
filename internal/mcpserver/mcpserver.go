@@ -31,7 +31,7 @@ func McpServer(config *conf.Config, transport string, port string, addr string, 
 	stackMap := executehandler.Stackmap(config.Stacks)
 	s := server.NewMCPServer(
 		"seristack",
-		"0.4.11",
+		"0.4.12",
 		server.WithToolCapabilities(true),
 		server.WithToolFilter(mcpToolFilter(stackMap)),
 	)
