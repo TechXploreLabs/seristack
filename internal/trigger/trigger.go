@@ -43,7 +43,6 @@ func RunTrigger(config *conf.Config, structoutput bool, varsMap *map[string]stri
 		return consolidatedresult, nil
 	} else {
 		exe.Execute(executor, &order, false, varsMap)
-		return nil, nil
 	}
 
 	return nil, nil
