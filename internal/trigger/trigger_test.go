@@ -119,10 +119,9 @@ func TestRunTrigger_DependencyResolutionFailure(t *testing.T) {
 		},
 	}
 
-	output := "yaml"
 	varsMap := map[string]string{}
 
-	got, err := RunTrigger(config, &output, &varsMap)
+	got, err := RunTrigger(config, true, &varsMap)
 
 	if err == nil {
 		t.Fatal("RunTrigger() expected dependency resolution error, got nil")
@@ -174,11 +173,10 @@ func TestRunTrigger_ValidConfiguration(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			output := tt.output
 
 			got, err := RunTrigger(
 				config,
-				&output,
+				false,
 				&varsMap,
 			)
 
@@ -197,39 +195,6 @@ func TestRunTrigger_ValidConfiguration(t *testing.T) {
 				)
 			}
 		})
-	}
-}
-
-func TestRunTrigger_UnsupportedOutput(t *testing.T) {
-	config := &conf.Config{
-		Stacks: []conf.Stack{
-			{
-				Name: "systemhealth",
-			},
-		},
-	}
-
-	output := "xml"
-	varsMap := map[string]string{}
-
-	got, err := RunTrigger(
-		config,
-		&output,
-		&varsMap,
-	)
-
-	if err != nil {
-		t.Fatalf(
-			"RunTrigger() unexpected error for unsupported output: %v",
-			err,
-		)
-	}
-
-	if got != nil {
-		t.Errorf(
-			"expected nil result for unsupported output, got %#v",
-			got,
-		)
 	}
 }
 

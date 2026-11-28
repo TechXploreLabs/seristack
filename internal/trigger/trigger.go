@@ -23,7 +23,7 @@ func SingleStackCheck(config *conf.Config, stack *string) (*conf.Config, error) 
 	return config, nil
 }
 
-func RunTrigger(config *conf.Config, output *string, varsMap *map[string]string) ([]*conf.Result, error) {
+func RunTrigger(config *conf.Config, structoutput bool, varsMap *map[string]string) ([]*conf.Result, error) {
 	order, err := function.ExecutionOrder(config.Stacks)
 	if err != nil {
 		return nil, fmt.Errorf("failed due to %v", err)
@@ -38,13 +38,13 @@ func RunTrigger(config *conf.Config, output *string, varsMap *map[string]string)
 		Config:    config,
 		SourceDir: sourceDir,
 	}
-	switch o := *output; o {
-	case "":
-		exe.Execute(executor, &order, output, varsMap)
-		return nil, nil
-	case "yaml", "json":
-		consolidatedresult := exe.Execute(executor, &order, output, varsMap)
+	if structoutput {
+		consolidatedresult := exe.Execute(executor, &order, true, varsMap)
 		return consolidatedresult, nil
+	} else {
+		exe.Execute(executor, &order, false, varsMap)
+		return nil, nil
 	}
+
 	return nil, nil
 }

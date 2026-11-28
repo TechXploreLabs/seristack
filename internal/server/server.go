@@ -178,7 +178,6 @@ func extractIdentity(r *http.Request, excludeidentityheaders []string) map[strin
 func RegisterHandler(mux *http.ServeMux, stack conf.Stack, stackMap map[string]*conf.Stack, sourceDir string, auditLogger *audit.Logger, excludeidentityheaders []string) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		output := "json"
 		requestID := r.Header.Get("X-Request-ID")
 
 		if stack.Method != "" && r.Method != strings.ToUpper(stack.Method) {
@@ -289,7 +288,7 @@ func RegisterHandler(mux *http.ServeMux, stack conf.Stack, stackMap map[string]*
 		vars := substituteVars(r)
 		stackCopy := *stackMap[stack.Name]
 		stackCopy.Vars = executehandler.MergeMaps(stackCopy.Vars, vars)
-		result := executehandler.ExecuteStack(executor, &stackCopy, &output)
+		result := executehandler.ExecuteStack(executor, &stackCopy, true)
 
 		if auditLogger != nil {
 			for varName, rule := range stackCopy.VarRules {

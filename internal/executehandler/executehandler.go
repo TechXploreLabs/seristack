@@ -41,7 +41,7 @@ func MergeMaps(base, override map[string]string) map[string]string {
 
 // Function that call execute stack
 
-func Execute(e *config.Executor, order *[][]string, output *string, varsMap *map[string]string) []*config.Result {
+func Execute(e *config.Executor, order *[][]string, structoutput bool, varsMap *map[string]string) []*config.Result {
 	stackMap := Stackmap(e.Config.Stacks)
 	var consolidatedresult []*config.Result
 	for _, batch := range *order {
@@ -50,24 +50,24 @@ func Execute(e *config.Executor, order *[][]string, output *string, varsMap *map
 		for _, stackName := range batch {
 			wg.Add(1)
 			stack := stackMap[stackName]
-			go func(stack *config.Stack, output *string) {
+			go func(stack *config.Stack, structoutput bool) {
 				defer wg.Done()
 				if varsMap != nil {
 					stack.Vars = MergeMaps(stack.Vars, *varsMap)
 				}
-				result := ExecuteStack(e, stack, output)
+				result := ExecuteStack(e, stack, structoutput)
 				if e.Registry != nil {
 					registry.Set(e.Registry, stack.Name, result)
 					registry.Delete(e.Registry, stack.DiscardOutput)
 				}
 				resultChan <- result
-			}(stack, output)
+			}(stack, structoutput)
 		}
 		wg.Wait()
 		close(resultChan)
 		batchFailed := false
 		for result := range resultChan {
-			if *output != "" {
+			if structoutput {
 				consolidatedresult = append(consolidatedresult, result)
 			} else {
 				printResult(result)
@@ -80,7 +80,7 @@ func Execute(e *config.Executor, order *[][]string, output *string, varsMap *map
 			break
 		}
 	}
-	if *output != "" {
+	if structoutput {
 		return consolidatedresult
 	}
 	return nil
@@ -88,10 +88,10 @@ func Execute(e *config.Executor, order *[][]string, output *string, varsMap *map
 
 // Function for executing stack
 
-func ExecuteStack(e *config.Executor, stack *config.Stack, output *string) *config.Result {
+func ExecuteStack(e *config.Executor, stack *config.Stack, structoutput bool) *config.Result {
 	start := time.Now()
 	if err := ValidateStackVars(stack); err != nil {
-		if *output == "" {
+		if !structoutput {
 			color.Red("\nstack: %s\nvalidation_error: %s\n", stack.Name, err.Error())
 		}
 		return &config.Result{

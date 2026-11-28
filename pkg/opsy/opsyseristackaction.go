@@ -22,7 +22,6 @@ type Config struct {
 	Config    *config.Config
 	StackName string
 	Vars      map[string]string
-	Format    string
 }
 
 func NewConfigFromYAML(data []byte) (*config.Config, error) {
@@ -48,8 +47,7 @@ func OpsySeristack(conf *Config) (Result, error) {
 	if err != nil {
 		return Result{}, fmt.Errorf("%w", err)
 	}
-	output := conf.Format
-	result, err := trigger.RunTrigger(config, &output, &conf.Vars)
+	result, err := trigger.RunTrigger(config, true, &conf.Vars)
 	if err != nil {
 		return Result{}, fmt.Errorf("%w", err)
 	}

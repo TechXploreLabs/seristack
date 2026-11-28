@@ -407,13 +407,11 @@ func TestExecuteStackValidationFailure(t *testing.T) {
 		Vars: map[string]string{},
 	}
 
-	output := "json"
-
 	// Validation happens before shell execution, so an executor with no
 	// configuration is sufficient for this test.
 	executor := &config.Executor{}
 
-	result := ExecuteStack(executor, stack, &output)
+	result := ExecuteStack(executor, stack, true)
 
 	if result == nil {
 		t.Fatal("ExecuteStack() returned nil")
