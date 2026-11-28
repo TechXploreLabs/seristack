@@ -70,8 +70,8 @@ func NormalizeStackVariables(stack *Stack) error {
 			return fmt.Errorf("invalid vars[%d]: name is required", idx)
 		}
 
-		if !regexp.MustCompile(`^[a-zA-Z_]+$`).MatchString(name) {
-			return fmt.Errorf("invalid variable name: %s, follow [a-zA-Z_]", name)
+		if !regexp.MustCompile(`^[a-zA-Z0-9_]+$`).MatchString(name) {
+			return fmt.Errorf("invalid variable name: %s, follow [a-zA-Z0-9_]", name)
 		}
 		if _, exists := stack.Vars[name]; exists {
 			return fmt.Errorf("invalid vars[%d]: duplicate variable name '%s'", idx, name)

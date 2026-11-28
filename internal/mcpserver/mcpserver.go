@@ -244,7 +244,6 @@ func registerStackTool(s *server.MCPServer, stack conf.Stack, stackMap map[strin
 			}
 			return mcp.NewToolResultError("access denied: insufficient permissions to call this tool"), nil
 		}
-		output := "json"
 
 		if args, ok := req.Params.Arguments.(map[string]any); ok {
 			for k, v := range args {
@@ -258,7 +257,7 @@ func registerStackTool(s *server.MCPServer, stack conf.Stack, stackMap map[strin
 			Config:    nil,
 			SourceDir: sourceDir,
 		}
-		result := executehandler.ExecuteStack(executor, &stackCopy, &output)
+		result := executehandler.ExecuteStack(executor, &stackCopy, true)
 		jsondata, _ := json.Marshal(result)
 		if auditLogger != nil {
 			for varName, rule := range stackCopy.VarRules {

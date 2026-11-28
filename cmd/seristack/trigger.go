@@ -14,10 +14,10 @@ import (
 )
 
 var (
-	stack    string
-	output   string
-	vars     []string
-	varsJSON string
+	stack        string
+	structoutput bool
+	vars         []string
+	varsJSON     string
 )
 
 var triggerCmd = &cobra.Command{
@@ -130,7 +130,7 @@ func setupTrigger(cmd *cobra.Command, args []string) error {
 		}
 	}
 	shellexecutor.SetConcurrencyLimit(limit)
-	_, err = trigger.RunTrigger(config, &output, &varsMap)
+	_, err = trigger.RunTrigger(config, structoutput, &varsMap)
 	if err != nil {
 		return fmt.Errorf("%s", color.RedString("Error:  %v", err))
 	}

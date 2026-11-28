@@ -443,7 +443,6 @@ func TestOpsySeristack_InvalidStack(t *testing.T) {
 		},
 		StackName: "does-not-exist",
 		Vars:      map[string]string{},
-		Format:    "yaml",
 	}
 
 	_, err := OpsySeristack(conf)
@@ -477,7 +476,6 @@ func TestOpsySeristack_ValidStack(t *testing.T) {
 		},
 		StackName: "systemhealth",
 		Vars:      map[string]string{},
-		Format:    "yaml",
 	}
 
 	result, err := OpsySeristack(conf)
