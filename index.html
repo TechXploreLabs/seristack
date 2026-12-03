@@ -53,6 +53,7 @@ footer a{color:var(--green);text-decoration:none}
 <a href="docs/guide.html">Guide</a>
 <a href="docs/config-reference.html">Config Reference</a>
 <a href="docs/examples.html">Examples</a>
+<a href="#integrations">Integrations</a>
 <a href="#demo">Demo</a>
 <a href="#security">Security</a>
 <a class="btn" href="https://github.com/TechXploreLabs/seristack" target="_blank" rel="noreferrer">GitHub →</a>
@@ -61,13 +62,26 @@ footer a{color:var(--green);text-decoration:none}
 <main>
 <section class="hero"><div class="c">
 <h1>seristack</h1>
-<p class="tag">Shell workflows in YAML. CLI, HTTP, and MCP from one config.</p>
-<p class="desc">Seristack is a CLI tool that runs shell workflows defined in YAML. The same workflows can be served over HTTP with per-stack authorization, or exposed as MCP tools for AI agents and IDEs.</p>
+<p class="tag">Shell workflows in YAML. CLI, HTTP, MCP, Terraform, and Ansible from one config.</p>
+<p class="desc">Seristack is a CLI tool that runs shell workflows defined in YAML. The same workflows can be served over HTTP with per-stack authorization, exposed as MCP tools for AI agents and IDEs, managed as Terraform resources with the Opsy provider, or run from Ansible playbooks.</p>
 <div class="acts">
 <a class="btn p" href="#demo">Watch the demo</a>
 <a class="btn" href="#quickstart">Quick start</a>
 <a class="btn" href="docs/examples.html">Examples</a>
 </div></div></section>
+
+<section id="integrations"><div class="c"><h2>One config, five ways to run it</h2>
+<div class="grid">
+<div class="card"><h3>CLI</h3><p>Run stacks from your terminal like a task runner, with dependencies and validated variables.</p></div>
+<div class="card"><h3>HTTP</h3><p>Serve stacks as endpoints, with per-stack access rules and a JSON audit log.</p></div>
+<div class="card"><h3>MCP</h3><p>Expose stacks as tools for AI agents and IDEs, over stdio, SSE, or streamable HTTP.</p></div>
+<div class="card"><h3>Terraform: Opsy</h3><p>Manage resources with stacks named CREATE, READ, UPDATE, and DELETE, with state, drift, and import support.</p>
+<p style="margin-top:1rem"><a class="btn" href="https://registry.terraform.io/providers/TechXploreLabs/opsy/latest" target="_blank" rel="noreferrer">Opsy on the Terraform Registry →</a></p></div>
+<div class="card"><h3>Ansible collection</h3><p>Run a stack from a playbook on the control node (Linux, macOS, or Windows with WSL).</p>
+<p style="margin-top:1rem"><a class="btn" href="https://github.com/TechXploreLabs/ansible-collection-seristack" target="_blank" rel="noreferrer">Ansible collection on GitHub →</a></p></div>
+</div>
+<p class="cap">The stack format is the same everywhere. Terraform also needs the lifecycle stacks (CREATE, READ, UPDATE, DELETE) described in the Opsy docs.</p>
+</div></section>
 
 <section><div class="c"><h2>Features</h2>
 <ul class="feat">
@@ -79,12 +93,14 @@ footer a{color:var(--green);text-decoration:none}
 <li>HTTP endpoints with per-stack access rules</li>
 <li>Structured JSON audit log</li>
 <li>MCP server: stdio, SSE, streamableHTTP</li>
+<li>Terraform provider (Opsy) for create, read, update, and delete</li>
+<li>Ansible collection to run stacks from playbooks</li>
 <li>Per-command timeouts that stop child processes too</li>
 <li>Built-in shell, or Bash, PowerShell, Python, and others</li>
 </ul></div></section>
 
 <section><div class="c"><h2>Why Seristack?</h2><div class="grid">
-<div class="card"><h3>One stack, three interfaces</h3><p>The same YAML stack runs as a CLI command, an internal HTTP API, or an MCP tool.</p></div>
+<div class="card"><h3>One YAML format, five interfaces</h3><p>The same YAML runs as a CLI command, an HTTP API, an MCP tool, a Terraform resource (Opsy), or an Ansible task.</p></div>
 <div class="card"><h3>Scripts without a backend</h3><p>Wrap existing shell scripts and runbooks without writing a web service for each one.</p></div>
 <div class="card"><h3>MCP from YAML</h3><p>Give AI tools safe, named operations without hand-coding an MCP server.</p></div>
 <div class="card"><h3>Access rules per stack</h3><p>Restrict who can run what using identity headers set by your authenticating proxy.</p></div>
@@ -124,6 +140,26 @@ footer a{color:var(--green);text-decoration:none}
 seristack run -c config.yaml                    # HTTP: serve stacks as endpoints
 seristack mcp -t streamableHTTP                 # MCP: serve stacks as AI tools</code></pre>
 <p style="margin-top:.8rem">Add <code>method</code> and <code>urlPath</code> to serve a stack over HTTP. Add a <code>description</code> to expose it as an MCP tool.</p></div>
+<div class="box"><h3>3. Or use it from Terraform and Ansible</h3>
+<p>Terraform, with the <a class="i" href="https://registry.terraform.io/providers/TechXploreLabs/opsy/latest" target="_blank" rel="noreferrer">Opsy provider</a>:</p>
+<pre><button class="copy">Copy</button><code>terraform {
+  required_providers {
+    opsy = { source = "TechXploreLabs/opsy" }
+  }
+}
+
+provider "opsy" {
+  local {
+    folder_path = "${path.module}/opsyyamls"
+  }
+}</code></pre>
+<p style="margin-top:1rem">Ansible, with the <a class="i" href="https://github.com/TechXploreLabs/ansible-collection-seristack" target="_blank" rel="noreferrer">collection</a>:</p>
+<pre><button class="copy">Copy</button><code>- techxplorelabs.seristack.run:
+    config: ./stacks/hello.yaml
+    stackname: HELLO
+    vars:
+      name: Ansible
+  register: result</code></pre></div>
 <p class="cap">More in the <a class="i" href="docs/examples.html">examples</a> and the <a class="i" href="docs/config-reference.html">config reference</a>.</p>
 </div></section>
 
@@ -146,7 +182,7 @@ seristack mcp -t streamableHTTP                 # MCP: serve stacks as AI tools<
 </div></div></section>
 </main>
 
-<footer><div class="c">Apache License 2.0 | <a href="https://github.com/TechXploreLabs/seristack" target="_blank" rel="noreferrer">GitHub</a> | <a href="docs/guide.html">Guide</a> | <a href="docs/config-reference.html">Config Reference</a> | <a href="docs/examples.html">Examples</a></div></footer>
+<footer><div class="c">Apache License 2.0 | <a href="https://github.com/TechXploreLabs/seristack" target="_blank" rel="noreferrer">GitHub</a> | <a href="docs/guide.html">Guide</a> | <a href="docs/config-reference.html">Config Reference</a> | <a href="docs/examples.html">Examples</a> | <a href="https://registry.terraform.io/providers/TechXploreLabs/opsy/latest" target="_blank" rel="noreferrer">Opsy (Terraform)</a> | <a href="https://github.com/TechXploreLabs/ansible-collection-seristack" target="_blank" rel="noreferrer">Ansible collection</a></div></footer>
 
 <script>
 document.querySelectorAll('.copy').forEach(function(b){
