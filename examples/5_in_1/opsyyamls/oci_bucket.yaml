@@ -1,0 +1,27 @@
+stacks:
+- name: DATASOURCE
+  count: 1
+  description: this is to get the oci bucket information.
+  method: GET
+  vars:
+  - name: namespace
+    allowed_value: ["bm0fmmqpaonp"]  # replace this with your actual namespace
+  - name: name
+    allowed_regex: regex("^[a-zA-Z0-9._-]{1,256}$")
+  - name: region
+    allowed_value: ["ap-mumbai-1"]
+  - name: config_path
+    value: C:/Users/sudha/.oci/config # replace it with your actual config path 
+    allowed_value: ["C:/Users/sudha/.oci/config", "/home/sudharsane/.oci/config"]
+  cmds:
+  - |
+    # unset OCI_CLI_AUTH
+    CONFIG="--config-file {{.Vars.config_path}}  --profile DEFAULT --auth security_token"
+
+    cmd=(oci os bucket get --region {{.Vars.region}} --namespace {{.Vars.namespace}} --name {{.Vars.name}} $CONFIG)
+    bucket_json="$("${cmd[@]}")" || exit 1
+
+    jq -n \
+      --arg id "{{.Vars.namespace}}/{{.Vars.name}}" \
+      --argjson data_result "$bucket_json" \
+      '{id: $id, output: {bucket: $data_result.data}}'

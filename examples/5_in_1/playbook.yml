@@ -1,0 +1,22 @@
+
+---
+- name: SeriStack Ansible integration
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: oci bucket datasource
+      techxplorelabs.seristack.run:
+        config: ./opsyyamls/oci_bucket.yaml
+        stackname: DATASOURCE
+        vars:
+          name: seristack
+          namespace: bm0fmmqpaonp
+          region: ap-mumbai-1
+          config_path: "/home/sudharsane/.oci/config"
+      register: todo
+
+    - name: Show complete API response
+      ansible.builtin.debug:
+        msg: "{{ todo.output | from_json }}"
+
