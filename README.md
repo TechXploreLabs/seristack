@@ -83,6 +83,23 @@ Seristack runs shell commands with the permissions of the user who starts it. It
 
 See the [Guide](docs/guide.md#security-considerations) before deploying.
 
+## Comparison
+
+| Feature | Seristack | Task | Just | Rundeck | Kestra | Dagu |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CLI execution** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **YAML configuration** | ✓ | ✓ | justfile | ✓ | ✓ | ✓ |
+| **Single binary** | ✓ | ✓ | ✓ | — | — | ✓ |
+| **Own HTTP method and path per workflow** | ✓ | — | — | — | — | — |
+| **Platform REST API (manage and run workflows)** | — | — | — | ✓ | ✓ | ✓ |
+| **Built-in MCP server** | ✓ | Community | Community | Separate project | ✓ | ✓ |
+| **Each workflow a named MCP tool (built in)** | ✓ | — | — | — | ✓ | — |
+| **Dedicated Terraform provider for your own workflows** | ✓ | — | — | — | — | — |
+| **Dedicated Ansible module** | ✓ | — | — | — | — | — |
+| **Authorization model** | Per-stack proxy-header rules | — | — | ACLs and roles | Enterprise RBAC | Secrets masking |
+| **Web UI** | — | — | — | ✓ | ✓ | ✓ |
+| **Built-in scheduler** | — | — | — | ✓ | ✓ | ✓ |
+
 ## Documentation
 
 * [Guide](docs/guide.md): executors, execution modes, timeouts, variables, sharing output, HTTP and MCP servers, deployment, access rules, audit logging
