@@ -12,8 +12,7 @@ func TestSingleStackCheck_ExistingStack(t *testing.T) {
 	config := &conf.Config{
 		Stacks: []conf.Stack{
 			{
-				Name:      "systemhealth",
-				DependsOn: []string{"basestack"},
+				Name: "systemhealth",
 			},
 			{
 				Name: "inspectruntime",

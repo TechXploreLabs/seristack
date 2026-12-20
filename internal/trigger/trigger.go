@@ -11,6 +11,11 @@ import (
 )
 
 func SingleStackCheck(config *conf.Config, stack *string) (*conf.Config, error) {
+	_, err := function.ExecutionOrder(config.Stacks)
+	if err != nil {
+		return nil, fmt.Errorf("failed due to %v", err)
+
+	}
 	stackmap := exe.Stackmap(config.Stacks)
 	if newstack, ok := stackmap[*stack]; ok {
 		newstack.DependsOn = nil

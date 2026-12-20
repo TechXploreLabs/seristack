@@ -38,17 +38,13 @@ type VariableDef struct {
 	Name         string   `yaml:"name"`
 	Value        string   `yaml:"value,omitempty"`
 	AllowedValue []string `yaml:"allowed_value,omitempty"`
-	DeniedValue  []string `yaml:"denied_value,omitempty"`
 	AllowedRegex string   `yaml:"allowed_regex,omitempty"`
-	DeniedRegex  string   `yaml:"denied_regex,omitempty"`
 	Sensitive    bool     `yaml:"sensitive,omitempty"`
 }
 
 type VariableRuleSet struct {
 	AllowedValue []string
-	DeniedValue  []string
 	AllowedRegex string
-	DeniedRegex  string
 	Sensitive    bool
 }
 

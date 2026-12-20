@@ -162,9 +162,8 @@ Only variables declared in `vars` can be overridden by HTTP requests or MCP argu
 Available fields:
 
 * `value`: default value
-* `required`: reject empty values
-* `allowed_value` / `denied_value`: exact-match lists
-* `allowed_regex` / `denied_regex`: written as `regex("...")`
+* `allowed_value`: exact-match lists
+* `allowed_regex`: written as `regex("...")`
 * `sensitive`: keep the value out of the audit log
 
 Prefer allow-lists (`allowed_value`, `allowed_regex`) over deny-lists. A deny-list like `(?i)rm|delete|drop` is easy to bypass and also blocks harmless words such as `form`. Anchor regex patterns with `^` and `$`.

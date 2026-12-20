@@ -156,11 +156,8 @@ Use a variable in a command as `{{.Vars.env}}`.
 |---|---|---|---|
 | `name` | string | required | Variable name. |
 | `value` | string | empty | Default value. |
-| `required` | boolean | `false` | Value must be non-empty. |
 | `allowed_value` | list of strings | empty | Value must be one of these. |
-| `denied_value` | list of strings | empty | Value must not be one of these. |
 | `allowed_regex` | string | empty | Value must match. Written `regex("...")`. |
-| `denied_regex` | string | empty | Value must not match. Written `regex("...")`. |
 | `sensitive` | boolean | `false` | Keep the value out of the audit log. |
 
 **Where values come from**

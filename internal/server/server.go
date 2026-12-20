@@ -1,13 +1,13 @@
 package server
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	stderrors "errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"mime"
 	"net/http"
 	"os"
 	"os/signal"
@@ -20,6 +20,7 @@ import (
 	conf "github.com/TechXploreLabs/seristack/internal/config"
 	apperrors "github.com/TechXploreLabs/seristack/internal/errors"
 	"github.com/TechXploreLabs/seristack/internal/executehandler"
+	"github.com/TechXploreLabs/seristack/internal/function"
 )
 
 const (
@@ -41,6 +42,11 @@ func Server(config *conf.Config, port *string, addr *string, auditLogger *audit.
 	sourceDir, err := os.Getwd()
 	if err != nil {
 		return fmt.Errorf("failed to get working directory: %w", err)
+	}
+	_, err = function.ExecutionOrder(config.Stacks)
+	if err != nil {
+		return fmt.Errorf("failed due to %v", err)
+
 	}
 	mux := http.NewServeMux()
 	hasRoutes := false
@@ -249,11 +255,12 @@ func RegisterHandler(mux *http.ServeMux, stack conf.Stack, stackMap map[string]*
 			return
 		}
 
-		if err := r.ParseForm(); err != nil {
+		vars, err := substituteVars(r)
+		if err != nil {
 
 			errorResponse := ErrorResponse{
 				ErrorCode:    apperrors.BAD_REQUEST.String(),
-				ErrorMessage: fmt.Sprintf("Failed to parse form: %v", err),
+				ErrorMessage: err.Error(),
 				Timestamp:    time.Now().Format(time.RFC3339),
 				RequestID:    requestID,
 			}
@@ -285,7 +292,7 @@ func RegisterHandler(mux *http.ServeMux, stack conf.Stack, stackMap map[string]*
 			Config:    nil,
 			SourceDir: sourceDir,
 		}
-		vars := substituteVars(r)
+
 		stackCopy := *stackMap[stack.Name]
 		stackCopy.Vars = executehandler.MergeMaps(stackCopy.Vars, vars)
 		result := executehandler.ExecuteStack(executor, &stackCopy, true)
@@ -333,7 +340,10 @@ func RegisterHandler(mux *http.ServeMux, stack conf.Stack, stackMap map[string]*
 
 }
 
-func substituteVars(r *http.Request) map[string]string {
+func substituteVars(r *http.Request) (map[string]string, error) {
+	if err := r.ParseForm(); err != nil {
+		return nil, fmt.Errorf("failed to parse form: %w", err)
+	}
 	vars := make(map[string]string)
 	for key, values := range r.URL.Query() {
 		vars[key] = values[len(values)-1]
@@ -341,17 +351,34 @@ func substituteVars(r *http.Request) map[string]string {
 	for key, values := range r.PostForm {
 		vars[key] = values[len(values)-1]
 	}
-	if strings.Contains(r.Header.Get("Content-Type"), "application/json") {
-		body, err := io.ReadAll(r.Body)
-		if err == nil {
-			r.Body = io.NopCloser(bytes.NewBuffer(body))
-			var jsonVars map[string]any
-			if err := json.Unmarshal(body, &jsonVars); err == nil {
-				for k, v := range jsonVars {
-					vars[k] = fmt.Sprintf("%v", v)
-				}
-			}
-		}
+
+	contentType := r.Header.Get("Content-Type")
+	if contentType == "" {
+		return vars, nil
 	}
-	return vars
+
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return nil, fmt.Errorf("invalid Content-Type")
+	}
+	if mediaType != "application/json" {
+		return vars, nil
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var jsonVars map[string]any
+
+	if err := decoder.Decode(&jsonVars); err != nil || jsonVars == nil {
+		return nil, fmt.Errorf("expected a JSON object")
+	}
+
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return nil, fmt.Errorf("unexpected data after JSON object")
+	}
+
+	for k, v := range jsonVars {
+		vars[k] = fmt.Sprint(v)
+	}
+
+	return vars, nil
 }
