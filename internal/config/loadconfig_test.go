@@ -101,7 +101,7 @@ stacks:
       - name: "invite"
         value: "hello"
         allowed_value: ["hello"]
-        denied_regex: regex("^h.*")
+        allowed_regex: regex("^h.*")
 `,
 			wantErr: true,
 		},

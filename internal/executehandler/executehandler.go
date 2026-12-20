@@ -164,15 +164,6 @@ func ValidateStackVars(stack *config.Stack) error {
 				}
 			}
 
-			if len(rule.DeniedValue) > 0 {
-				if slices.Contains(rule.DeniedValue, value) {
-					if rule.Sensitive {
-						return fmt.Errorf("variable validation failed for '%s'", varName)
-					}
-					return fmt.Errorf("variable validation failed for '%s': value '%s' is denied", varName, value)
-				}
-			}
-
 			if strings.TrimSpace(rule.AllowedRegex) != "" {
 				pattern, err := extractRegexPattern(rule.AllowedRegex)
 				if err != nil {
@@ -193,29 +184,6 @@ func ValidateStackVars(stack *config.Stack) error {
 						return fmt.Errorf("variable validation failed for '%s'", varName)
 					}
 					return fmt.Errorf("variable validation failed for '%s': value '%s' does not match allowed_regex '%s'", varName, value, pattern)
-				}
-			}
-
-			if strings.TrimSpace(rule.DeniedRegex) != "" {
-				pattern, err := extractRegexPattern(rule.DeniedRegex)
-				if err != nil {
-					if rule.Sensitive {
-						return fmt.Errorf("variable validation failed for '%s'", varName)
-					}
-					return fmt.Errorf("variable validation failed for '%s': %w", varName, err)
-				}
-				re, err := regexp.Compile(pattern)
-				if err != nil {
-					if rule.Sensitive {
-						return fmt.Errorf("variable validation failed for '%s'", varName)
-					}
-					return fmt.Errorf("variable validation failed for '%s': invalid denied_regex '%s': %w", varName, pattern, err)
-				}
-				if re.MatchString(value) {
-					if rule.Sensitive {
-						return fmt.Errorf("variable validation failed for '%s'", varName)
-					}
-					return fmt.Errorf("variable validation failed for '%s': value '%s' matches denied_regex '%s'", varName, value, pattern)
 				}
 			}
 		}

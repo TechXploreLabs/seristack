@@ -31,7 +31,7 @@ func McpServer(config *conf.Config, transport string, port string, addr string, 
 	stackMap := executehandler.Stackmap(config.Stacks)
 	s := server.NewMCPServer(
 		"seristack",
-		"0.4.12",
+		"0.4.13",
 		server.WithToolCapabilities(true),
 		server.WithToolFilter(mcpToolFilter(stackMap)),
 	)
@@ -206,17 +206,11 @@ func registerStackTool(s *server.MCPServer, stack conf.Stack, stackMap map[strin
 	for _, varName := range stack.Variables {
 		desc := fmt.Sprintf("Variable '%s' for stack '%s'.", varName.Name, stack.Name)
 
-		if len(varName.AllowedValue) > 0 {
+		if len(varName.AllowedValue) > 0 && !varName.Sensitive {
 			desc += fmt.Sprintf(" Allowed values: %s.", strings.Join(varName.AllowedValue, ", "))
 		}
-		if len(varName.DeniedValue) > 0 {
-			desc += fmt.Sprintf(" Denied values: %s.", strings.Join(varName.DeniedValue, ", "))
-		}
-		if varName.AllowedRegex != "" {
+		if varName.AllowedRegex != "" && !varName.Sensitive {
 			desc += fmt.Sprintf(" Must match regex: %s.", varName.AllowedRegex)
-		}
-		if varName.DeniedRegex != "" {
-			desc += fmt.Sprintf(" Must NOT match regex: %s.", varName.DeniedRegex)
 		}
 		stringOpts := []mcp.PropertyOption{
 			mcp.Description(desc),
@@ -277,6 +271,8 @@ func registerStackTool(s *server.MCPServer, stack conf.Stack, stackMap map[strin
 				log.Printf("audit log write failed: %v", err)
 			}
 		}
-		return mcp.NewToolResultText(string(jsondata)), nil
+		reply := mcp.NewToolResultText(string(jsondata))
+		reply.IsError = !result.Success
+		return reply, nil
 	})
 }

@@ -57,7 +57,7 @@ func NormalizeStackTimeout(stack *Stack) error {
 }
 
 func (v VariableRuleSet) IsEmpty() bool {
-	return len(v.AllowedValue) == 0 && len(v.DeniedValue) == 0 && strings.TrimSpace(v.AllowedRegex) == "" && strings.TrimSpace(v.DeniedRegex) == "" && !v.Sensitive
+	return len(v.AllowedValue) == 0 && strings.TrimSpace(v.AllowedRegex) == "" && !v.Sensitive
 }
 
 func NormalizeStackVariables(stack *Stack) error {
@@ -84,9 +84,7 @@ func NormalizeStackVariables(stack *Stack) error {
 		}
 		rule := VariableRuleSet{
 			AllowedValue: variable.AllowedValue,
-			DeniedValue:  variable.DeniedValue,
 			AllowedRegex: strings.TrimSpace(variable.AllowedRegex),
-			DeniedRegex:  strings.TrimSpace(variable.DeniedRegex),
 			Sensitive:    variable.Sensitive,
 		}
 
@@ -94,13 +92,7 @@ func NormalizeStackVariables(stack *Stack) error {
 		if len(rule.AllowedValue) > 0 {
 			ruleSetCount++
 		}
-		if len(rule.DeniedValue) > 0 {
-			ruleSetCount++
-		}
 		if rule.AllowedRegex != "" {
-			ruleSetCount++
-		}
-		if rule.DeniedRegex != "" {
 			ruleSetCount++
 		}
 		if ruleSetCount > 1 {
@@ -109,9 +101,6 @@ func NormalizeStackVariables(stack *Stack) error {
 
 		if rule.AllowedRegex != "" && (!strings.HasPrefix(rule.AllowedRegex, "regex(") || !strings.HasSuffix(rule.AllowedRegex, ")")) {
 			return fmt.Errorf("invalid vars[%d].allowed_regex: expected regex(...) format", idx)
-		}
-		if rule.DeniedRegex != "" && (!strings.HasPrefix(rule.DeniedRegex, "regex(") || !strings.HasSuffix(rule.DeniedRegex, ")")) {
-			return fmt.Errorf("invalid vars[%d].denied_regex: expected regex(...) format", idx)
 		}
 
 		if !rule.IsEmpty() {

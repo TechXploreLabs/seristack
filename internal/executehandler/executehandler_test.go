@@ -197,36 +197,6 @@ func TestValidateStackVarsAllowedValues(t *testing.T) {
 	}
 }
 
-func TestValidateStackVarsDeniedValues(t *testing.T) {
-	stack := &config.Stack{
-		Name: "deploy",
-		VarRules: map[string]config.VariableRuleSet{
-			"environment": {
-				DeniedValue: []string{"production"},
-			},
-		},
-		Vars: map[string]string{
-			"environment": "staging",
-		},
-	}
-
-	if err := ValidateStackVars(stack); err != nil {
-		t.Fatalf("valid value rejected: %v", err)
-	}
-
-	stack.Vars["environment"] = "production"
-
-	err := ValidateStackVars(stack)
-
-	if err == nil {
-		t.Fatal("denied value was accepted")
-	}
-
-	if !strings.Contains(err.Error(), "is denied") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 func TestValidateStackVarsAllowedRegex(t *testing.T) {
 	stack := &config.Stack{
 		Name: "deploy",
@@ -253,36 +223,6 @@ func TestValidateStackVarsAllowedRegex(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), "does not match") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-func TestValidateStackVarsDeniedRegex(t *testing.T) {
-	stack := &config.Stack{
-		Name: "deploy",
-		VarRules: map[string]config.VariableRuleSet{
-			"branch": {
-				DeniedRegex: `regex(^production$)`,
-			},
-		},
-		Vars: map[string]string{
-			"branch": "staging",
-		},
-	}
-
-	if err := ValidateStackVars(stack); err != nil {
-		t.Fatalf("valid value rejected: %v", err)
-	}
-
-	stack.Vars["branch"] = "production"
-
-	err := ValidateStackVars(stack)
-
-	if err == nil {
-		t.Fatal("denied regex value was accepted")
-	}
-
-	if !strings.Contains(err.Error(), "matches denied_regex") {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }

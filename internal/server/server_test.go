@@ -125,7 +125,7 @@ func TestSubstituteVarsFromQueryAndForm(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := substituteVars(req)
+	got, _ := substituteVars(req)
 	if got["name"] != "last" {
 		t.Errorf("name = %q, want last", got["name"])
 	}
@@ -142,7 +142,10 @@ func TestSubstituteVarsFromJSON(t *testing.T) {
 	)
 	req.Header.Set("Content-Type", "application/json")
 
-	got := substituteVars(req)
+	got, err := substituteVars(req)
+	if err != nil {
+		t.Fatalf("substitueVars failed: %v", err)
+	}
 	if got["name"] != "alice" {
 		t.Errorf("name = %q, want alice", got["name"])
 	}

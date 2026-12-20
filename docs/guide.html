@@ -215,9 +215,8 @@ seristack mcp -t streamableHTTP
 <p>Available fields:</p>
 <ul>
 <li><code>value</code>: default value</li>
-<li><code>required</code>: reject empty values</li>
-<li><code>allowed_value</code> / <code>denied_value</code>: exact-match lists</li>
-<li><code>allowed_regex</code> / <code>denied_regex</code>: written as <code>regex("...")</code></li>
+<li><code>allowed_value</code>: exact-match lists</li>
+<li><code>allowed_regex</code>: written as <code>regex("...")</code></li>
 <li><code>sensitive</code>: keep the value out of the audit log</li>
 </ul>
 <p>Prefer allow-lists (<code>allowed_value</code>, <code>allowed_regex</code>) over deny-lists. A deny-list like <code>(?i)rm|delete|drop</code> is easy to bypass and also blocks harmless words such as <code>form</code>. Anchor regex patterns with <code>^</code> and <code>$</code>.</p>
